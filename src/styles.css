@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+
+  --color-desk: #d7ebe4;
+  --color-paper: #f7f3ea;
+  --color-ink: #1c1814;
+  --color-muted: #5c554c;
+  --color-card: #fffdf8;
+  --color-line: rgb(28 24 20 / 0.12);
+  --color-bell: #c4653a;
+  --color-on-bell: #fff7f2;
+  --color-binding: #1e4638;
+  --color-on-binding: #f3faf6;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 18px 40px -28px rgb(28 24 20 / 0.45);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--color-desk);
+    background-image:
+      radial-gradient(ellipse 42rem 32rem at -10% -8%, rgb(232 160 122 / 0.85), transparent 70%),
+      radial-gradient(ellipse 36rem 28rem at 110% 12%, rgb(125 186 164 / 0.75), transparent 68%),
+      radial-gradient(ellipse 40rem 28rem at 50% 115%, rgb(255 236 214 / 0.95), transparent 70%),
+      linear-gradient(165deg, #d5ebe3 0%, #f3eee4 48%, #f0d7c6 100%);
+    background-attachment: fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bell);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-bell);
+    color: var(--color-on-bell);
+  }
+
+  .plain-summary {
+    list-style: none;
+  }
+
+  .plain-summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.glass {
+  background: rgb(255 252 247 / 0.58);
+  border: 1px solid rgb(255 255 255 / 0.66);
+  box-shadow:
+    0 18px 40px -28px rgb(28 24 20 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+.glass-nav {
+  background: rgb(255 252 247 / 0.72);
+  border-top: 1px solid rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+
+.glass-bell {
+  background: rgb(196 101 58 / 0.34);
+  color: #4a1e0e;
+  border: 1px solid rgb(255 255 255 / 0.72);
+  box-shadow:
+    0 12px 28px -18px rgb(196 101 58 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+}
+
+.glass-binding {
+  background: rgb(30 70 56 / 0.3);
+  color: #0e2b22;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 12px 28px -18px rgb(30 70 56 / 0.85),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bell-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.bell-swing {
+  transform-origin: top center;
+  animation: bell-swing 900ms ease-in-out 1;
+}
+
+.sitting-sheet {
+  min-height: calc(100dvh - 3rem);
+}
+
+.nav-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .bell-swing {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-nav,
+  .glass-bell,
+  .glass-binding {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass,
+  .glass-nav {
+    background: rgb(255 252 247 / 0.96);
+  }
+
+  .glass-bell {
+    background: rgb(196 101 58 / 0.62);
+  }
+
+  .glass-binding {
+    background: rgb(30 70 56 / 0.5);
+  }
+}
