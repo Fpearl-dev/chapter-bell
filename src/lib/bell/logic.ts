@@ -48,7 +48,7 @@ export function orderedQueue(courses: Course[], readings: Reading[], termId: str
   for (const course of list) {
     const papers = readings
       .filter((reading) => reading.courseId === course.id)
-      .sort((a, b) => a.order - b.order);
+      .sort((a, b) => Number(Boolean(b.loved)) - Number(Boolean(a.loved)) || a.order - b.order);
     for (const reading of papers) rows.push({ course, reading });
   }
   return rows;

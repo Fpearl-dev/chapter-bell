@@ -17,13 +17,14 @@ type Actions = {
   setActiveTerm: (id: string) => void;
   removeTerm: (id: string) => void;
   dismissSample: () => void;
-  addCourse: (draft: DraftCourse) => void;
+  addCourse: (draft: DraftCourse) => string;
   updateCourse: (id: string, draft: DraftCourse) => void;
   removeCourse: (id: string) => void;
   moveCourse: (id: string, dir: -1 | 1) => void;
   addReading: (courseId: string, draft: DraftReading) => void;
   updateReading: (id: string, draft: DraftReading) => void;
   removeReading: (id: string) => void;
+  toggleLoved: (id: string) => void;
   moveReading: (id: string, dir: -1 | 1) => void;
   importSyllabus: (text: string) => number;
   logMinutes: (readingId: string, minutes: number) => void;
@@ -137,11 +138,12 @@ export const useBell = create<BellState>()(
       addCourse: (draft) => {
         const code = clean(draft.code, 16).toUpperCase();
         const title = clean(draft.title, 80);
-        if (!code || !title) return;
+        if (!code || !title) return "";
         const state = get();
         const order = state.courses.filter((course) => course.termId === state.activeTermId).length;
+        const id = uid();
         const course: Course = {
-          id: uid(),
+          id,
           termId: state.activeTermId,
           code,
           title,
@@ -149,6 +151,7 @@ export const useBell = create<BellState>()(
           order,
         };
         set({ courses: [...state.courses, course] });
+        return id;
       },
 
       updateCourse: (id, draft) => {
@@ -225,6 +228,14 @@ export const useBell = create<BellState>()(
           readings: state.readings.filter((reading) => reading.id !== id),
           entries: state.entries.filter((entry) => entry.readingId !== id),
           sitting: state.sitting?.readingId === id ? null : state.sitting,
+        }));
+      },
+
+      toggleLoved: (id) => {
+        set((state) => ({
+          readings: state.readings.map((reading) =>
+            reading.id === id ? { ...reading, loved: !reading.loved } : reading,
+          ),
         }));
       },
 

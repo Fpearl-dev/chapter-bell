@@ -5,6 +5,8 @@ import { termNameFor } from "@/lib/bell/dates";
 import { courseStats, remainingMinutes, syllabusText } from "@/lib/bell/logic";
 import { useBell } from "@/lib/bell/store";
 import { Button, Field, fieldClass, Meter, Sheet } from "./ui";
+import { CourseGuide } from "./course-guide";
+import { HoldConfirm, LiquidHeart, OriginMenu, SearchExpand } from "./motion";
 
 const IMPORT_HINT = `# HIST 210 — Modern Africa
 The Atlantic trade | Thornton, ch. 2 | 45
@@ -21,20 +23,20 @@ export function SyllabusView() {
   const setActiveTerm = useBell((state) => state.setActiveTerm);
   const beginYear = useBell((state) => state.beginYear);
   const removeTerm = useBell((state) => state.removeTerm);
-  const addCourse = useBell((state) => state.addCourse);
   const updateCourse = useBell((state) => state.updateCourse);
   const removeCourse = useBell((state) => state.removeCourse);
   const moveCourse = useBell((state) => state.moveCourse);
   const addReading = useBell((state) => state.addReading);
   const updateReading = useBell((state) => state.updateReading);
   const removeReading = useBell((state) => state.removeReading);
+  const toggleLoved = useBell((state) => state.toggleLoved);
   const moveReading = useBell((state) => state.moveReading);
   const importSyllabus = useBell((state) => state.importSyllabus);
 
   const [yearOpen, setYearOpen] = useState(false);
   const [yearName, setYearName] = useState(termNameFor(new Date()));
   const [wipeArmed, setWipeArmed] = useState(false);
-  const [courseOpen, setCourseOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [editCourseId, setEditCourseId] = useState<string | null>(null);
   const [readingCourseId, setReadingCourseId] = useState<string | null>(null);
   const [editReadingId, setEditReadingId] = useState<string | null>(null);
@@ -42,12 +44,27 @@ export function SyllabusView() {
   const [importText, setImportText] = useState("");
   const [importNote, setImportNote] = useState("");
   const [copied, setCopied] = useState(false);
-  const [confirmCourse, setConfirmCourse] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   const term = terms.find((item) => item.id === termId);
   const stats = courseStats(courses, readings, entries, termId);
   const editingCourse = courses.find((course) => course.id === editCourseId);
   const editingReading = readings.find((reading) => reading.id === editReadingId);
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? stats.filter((item) => {
+        const papers = readings.filter((reading) => reading.courseId === item.course.id);
+        const hay = [
+          item.course.code,
+          item.course.title,
+          item.course.lecturer,
+          ...papers.flatMap((paper) => [paper.title, paper.cite]),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(needle);
+      })
+    : stats;
 
   return (
     <div className="rise">
@@ -65,7 +82,7 @@ export function SyllabusView() {
               type="button"
               onClick={() => setActiveTerm(item.id)}
               className={cn(
-                "min-h-11 shrink-0 rounded-full px-3 text-sm",
+                "glass-rim min-h-11 shrink-0 rounded-full px-3 text-sm",
                 item.id === termId ? "glass-binding" : "glass text-ink",
               )}
             >
@@ -78,7 +95,7 @@ export function SyllabusView() {
       {term ? <YearName id={term.id} name={term.name} /> : null}
 
       <div className="mt-4 flex flex-col gap-2">
-        <Button onClick={() => setCourseOpen(true)}>Add a course</Button>
+        <Button magnetic onClick={() => setGuideOpen(true)}>Add courses</Button>
         <Button tone="line" onClick={() => { setImportNote(""); setImportOpen(true); }}>
           Paste a syllabus
         </Button>
@@ -89,11 +106,18 @@ export function SyllabusView() {
 
       {stats.length === 0 ? (
         <p className="mt-8 text-pretty text-sm text-muted">
-          No courses yet. Add one, or paste a list that starts each course with a # line.
+          No courses yet. Start with the codes. Each one then asks for a name, an optional lecturer, and the topics.
         </p>
       ) : (
+        <>
+          <div className="mt-4">
+            <SearchExpand value={query} onChange={setQuery} />
+          </div>
+          {visible.length === 0 ? (
+            <p className="mt-6 text-sm text-muted">Nothing matches that search.</p>
+          ) : (
         <ul className="mt-6 space-y-3">
-          {stats.map((item, index) => {
+          {visible.map((item, index) => {
             const papers = readings
               .filter((reading) => reading.courseId === item.course.id)
               .sort((a, b) => a.order - b.order);
@@ -140,7 +164,12 @@ export function SyllabusView() {
                               {left === 0 ? "Finished" : `${left} of ${paper.minutes} min left`}
                             </p>
                           </div>
-                          <div className="flex shrink-0">
+                          <div className="flex shrink-0 items-center">
+                            <LiquidHeart
+                              on={Boolean(paper.loved)}
+                              label={paper.loved ? `Unlove ${paper.title}` : `Love ${paper.title}`}
+                              onToggle={() => toggleLoved(paper.id)}
+                            />
                             <IconButton
                               label="Move paper up"
                               disabled={paperIndex === 0}
@@ -170,33 +199,28 @@ export function SyllabusView() {
                   })}
                 </ul>
 
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Button tone="line" onClick={() => setReadingCourseId(item.course.id)}>
                     Add a paper
                   </Button>
-                  <Button tone="ghost" onClick={() => setEditCourseId(item.course.id)}>
-                    Edit course
-                  </Button>
-                  {confirmCourse === item.course.id ? (
-                    <Button
-                      tone="line"
-                      onClick={() => {
-                        removeCourse(item.course.id);
-                        setConfirmCourse(null);
-                      }}
+                  <OriginMenu label="Course">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="min-h-11 w-full rounded-xl px-3 text-left text-sm"
+                      onClick={() => setEditCourseId(item.course.id)}
                     >
-                      Confirm remove
-                    </Button>
-                  ) : (
-                    <Button tone="ghost" className="text-muted" onClick={() => setConfirmCourse(item.course.id)}>
-                      Remove course
-                    </Button>
-                  )}
+                      Edit course
+                    </button>
+                    <HoldConfirm label="Hold to remove" onConfirm={() => removeCourse(item.course.id)} />
+                  </OriginMenu>
                 </div>
               </li>
             );
           })}
         </ul>
+          )}
+        </>
       )}
 
       {stats.length > 0 ? (
@@ -221,15 +245,7 @@ export function SyllabusView() {
         </Button>
       ) : null}
 
-      <Sheet open={courseOpen} title="Add a course" onClose={() => setCourseOpen(false)}>
-        <CourseForm
-          submitLabel="Add course"
-          onSubmit={(draft) => {
-            addCourse(draft);
-            setCourseOpen(false);
-          }}
-        />
-      </Sheet>
+      <CourseGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <Sheet open={Boolean(editingCourse)} title="Edit course" onClose={() => setEditCourseId(null)}>
         {editingCourse ? (

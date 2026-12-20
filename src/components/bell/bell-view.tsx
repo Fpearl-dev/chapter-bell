@@ -11,6 +11,7 @@ import {
 } from "@/lib/bell/notify";
 import { useBell } from "@/lib/bell/store";
 import { Button, fieldClass } from "./ui";
+import { ToggleSquash } from "./motion";
 import { cn } from "@/lib/cn";
 
 const LENGTHS = [25, 30, 45, 60, 90];
@@ -108,7 +109,7 @@ export function BellView() {
                 aria-pressed={slot.on}
                 onClick={() => toggleDay(dow)}
                 className={cn(
-                  "min-h-11 min-w-14 rounded-full px-3 text-sm",
+                  "glass-rim min-h-11 min-w-14 rounded-full px-3 text-sm",
                   slot.on ? "glass-binding" : "text-muted",
                 )}
               >
@@ -149,32 +150,18 @@ export function BellView() {
 
       <section className="glass mt-8 rounded-card px-4 py-4">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl">Phone reminder</h2>
-            <p className="mt-1 text-sm text-muted">
-              {permission === "granted" && schedule.notify
-                ? "On. The note names the course and the paper."
-                : "Off until you allow it."}
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={schedule.notify}
-            onClick={() => void enable(!schedule.notify)}
-            className={cn(
-              "relative h-8 w-14 shrink-0 rounded-full",
-              schedule.notify ? "glass-bell" : "bg-line",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-1 size-6 rounded-full bg-card transition-transform duration-150",
-                schedule.notify ? "translate-x-7" : "translate-x-1",
-              )}
-            />
-          </button>
+          <h2 className="font-display text-2xl leading-none">Phone reminder</h2>
+          <ToggleSquash
+            label="Phone reminder"
+            on={schedule.notify}
+            onChange={(next) => void enable(next)}
+          />
         </div>
+        <p className="mt-1 text-sm text-muted">
+          {permission === "granted" && schedule.notify
+            ? "On. The note names the course and the paper."
+            : "Off until you allow it."}
+        </p>
         <p className="mt-3 text-pretty text-sm text-muted">
           {installed
             ? "This phone has Chapter Bell on the Home Screen, which is what iOS requires before it will show reminders."

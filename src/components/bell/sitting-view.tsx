@@ -50,7 +50,8 @@ export function SittingView({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto text-ink">
-      <div className="sitting-sheet glass mx-auto my-6 flex max-w-lg flex-col rounded-card px-5 pt-8 pb-10">
+      <div className="glass-veil absolute inset-0" />
+      <div className="sitting-sheet glass-sheet relative mx-auto my-6 flex max-w-lg flex-col rounded-card px-5 pt-8 pb-10">
         <p className="text-xs tracking-widest text-binding uppercase">{subject.code}</p>
         <h1 className="mt-3 font-display text-4xl leading-tight">{paper.title}</h1>
         {paper.cite ? <p className="mt-2 text-sm text-muted">{paper.cite}</p> : null}

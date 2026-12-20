@@ -21,6 +21,7 @@ export type Reading = {
   cite: string;
   minutes: number;
   order: number;
+  loved?: boolean;
 };
 
 export type Entry = {
