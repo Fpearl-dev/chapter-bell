@@ -4,16 +4,16 @@
   --font-display: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
   --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
 
-  --color-desk: #d7ebe4;
-  --color-paper: #f7f3ea;
-  --color-ink: #1c1814;
-  --color-muted: #5c554c;
-  --color-card: #fffdf8;
+  --color-desk: #f7f4f2;
+  --color-paper: #fffdfb;
+  --color-ink: #1c241c;
+  --color-muted: #5c564e;
+  --color-card: #ffffff;
   --color-line: rgb(28 24 20 / 0.12);
-  --color-bell: #c4653a;
-  --color-on-bell: #fff7f2;
-  --color-binding: #1e4638;
-  --color-on-binding: #f3faf6;
+  --color-bell: #c8102e;
+  --color-on-bell: #fffaf7;
+  --color-binding: #146c3a;
+  --color-on-binding: #f4fff8;
 
   --radius-card: 1.25rem;
   --shadow-card: 0 18px 40px -28px rgb(28 24 20 / 0.45);
@@ -28,16 +28,21 @@
     --glass-edge: rgb(255 255 255 / 0.66);
     --glass-shine: rgb(255 255 255 / 0.8);
     --glass-nav-bg: rgb(255 252 247 / 0.72);
-    --glass-bell-bg: rgb(196 101 58 / 0.34);
-    --glass-bell-ink: #4a1e0e;
-    --glass-binding-bg: rgb(30 70 56 / 0.3);
-    --glass-binding-ink: #0e2b22;
+    --glass-bell-bg: rgb(200 16 46 / 0.28);
+    --glass-bell-ink: #6d1020;
+    --glass-binding-bg: rgb(20 108 58 / 0.28);
+    --glass-binding-ink: #0c3d22;
     --glass-sheet-bg: rgb(255 252 247 / 0.62);
     --desk-image:
-      radial-gradient(ellipse 42rem 32rem at -10% -8%, rgb(232 160 122 / 0.85), transparent 70%),
-      radial-gradient(ellipse 36rem 28rem at 110% 12%, rgb(125 186 164 / 0.75), transparent 68%),
-      radial-gradient(ellipse 40rem 28rem at 50% 115%, rgb(255 236 214 / 0.95), transparent 70%),
-      linear-gradient(165deg, #d5ebe3 0%, #f3eee4 48%, #f0d7c6 100%);
+      radial-gradient(ellipse 36rem 24rem at -8% -10%, rgb(200 16 46 / 0.42), transparent 70%),
+      radial-gradient(ellipse 32rem 22rem at 112% 0%, rgb(20 108 58 / 0.4), transparent 68%),
+      radial-gradient(circle 2px at 14% 22%, white, transparent 70%),
+      radial-gradient(circle 1.5px at 28% 12%, white, transparent 70%),
+      radial-gradient(circle 2px at 72% 18%, white, transparent 70%),
+      radial-gradient(circle 1.5px at 86% 34%, white, transparent 70%),
+      radial-gradient(circle 2px at 40% 8%, white, transparent 70%),
+      radial-gradient(ellipse 40rem 26rem at 50% 120%, rgb(255 255 255 / 0.95), transparent 70%),
+      linear-gradient(165deg, #fff 0%, #f4f7f4 46%, #f8e6e8 100%);
   }
 
   body {
@@ -112,7 +117,7 @@
   color: var(--glass-bell-ink);
   border: 1px solid var(--glass-edge);
   box-shadow:
-    0 12px 28px -18px rgb(196 101 58 / 0.9),
+    0 12px 28px -18px rgb(200 16 46 / 0.9),
     inset 0 1px 0 var(--glass-shine);
   -webkit-backdrop-filter: blur(16px) saturate(1.7);
   backdrop-filter: blur(16px) saturate(1.7);
@@ -184,6 +189,52 @@
   animation: bell-swing 900ms ease-in-out 1;
 }
 
+.snow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snow span {
+  position: absolute;
+  top: -8%;
+  color: rgb(255 255 255 / 0.95);
+  line-height: 1;
+  text-shadow:
+    0 0 1px rgb(90 110 120 / 0.7),
+    0 1px 2px rgb(70 90 100 / 0.4);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.snow-a {
+  animation-name: snow-a;
+}
+
+.snow-b {
+  animation-name: snow-b;
+}
+
+@keyframes snow-a {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(18px, 112vh, 0);
+  }
+}
+
+@keyframes snow-b {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(-22px, 112vh, 0);
+  }
+}
+
 .sitting-sheet {
   min-height: calc(100dvh - 3rem);
 }
@@ -194,8 +245,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
-  .bell-swing {
+  .bell-swing,
+  .snow span {
     animation: none;
+  }
+
+  .snow {
+    display: none;
   }
 }
 
@@ -231,30 +287,32 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-desk: #10241c;
-  --color-paper: #f3ecdf;
-  --color-ink: #f4efe6;
-  --color-muted: #c4b8a8;
-  --color-card: #1c3830;
-  --color-line: rgb(244 239 230 / 0.18);
-  --color-bell: #e58a62;
-  --color-on-bell: #2a140c;
-  --color-binding: #b7d7c8;
-  --color-on-binding: #10241c;
-  --glass-bg: rgb(20 44 37 / 0.72);
-  --glass-edge: rgb(243 236 223 / 0.16);
-  --glass-shine: rgb(243 236 223 / 0.14);
-  --glass-nav-bg: rgb(10 26 22 / 0.9);
-  --glass-bell-bg: rgb(229 138 98 / 0.32);
-  --glass-bell-ink: #f8e4d8;
-  --glass-binding-bg: rgb(183 215 200 / 0.22);
-  --glass-binding-ink: #e7f4ee;
-  --glass-sheet-bg: rgb(16 36 30 / 0.62);
+  --color-desk: #102018;
+  --color-paper: #fffaf7;
+  --color-ink: #f7f4f2;
+  --color-muted: #d5cfc6;
+  --color-card: #173028;
+  --color-line: rgb(255 250 247 / 0.18);
+  --color-bell: #ff4d63;
+  --color-on-bell: #2a0a10;
+  --color-binding: #d7f5e4;
+  --color-on-binding: #102018;
+  --glass-bg: rgb(16 36 28 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.2);
+  --glass-shine: rgb(255 255 255 / 0.16);
+  --glass-nav-bg: rgb(8 20 16 / 0.9);
+  --glass-bell-bg: rgb(255 77 99 / 0.26);
+  --glass-bell-ink: #ffe8ec;
+  --glass-binding-bg: rgb(215 245 228 / 0.2);
+  --glass-binding-ink: #eefaf3;
+  --glass-sheet-bg: rgb(12 28 22 / 0.62);
   --desk-image:
-    radial-gradient(ellipse 42rem 32rem at -12% -10%, rgb(196 101 58 / 0.34), transparent 68%),
-    radial-gradient(ellipse 36rem 28rem at 112% 6%, rgb(90 150 124 / 0.28), transparent 66%),
-    radial-gradient(ellipse 40rem 28rem at 50% 120%, rgb(8 20 17 / 0.8), transparent 70%),
-    linear-gradient(165deg, #0c1c18 0%, #143028 52%, #1a2420 100%);
+    radial-gradient(ellipse 36rem 24rem at -8% -8%, rgb(200 16 46 / 0.42), transparent 68%),
+    radial-gradient(ellipse 32rem 22rem at 110% 4%, rgb(20 108 58 / 0.45), transparent 66%),
+    radial-gradient(circle 2px at 18% 16%, rgb(255 255 255 / 0.7), transparent 70%),
+    radial-gradient(circle 1.5px at 70% 12%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(ellipse 40rem 26rem at 50% 120%, rgb(6 14 12 / 0.8), transparent 70%),
+    linear-gradient(165deg, #0c1814 0%, #143028 52%, #1a1618 100%);
 }
 
 html[data-theme="dark"] .glass-veil {
@@ -274,13 +332,13 @@ html[data-theme="dark"] .glass-veil {
 }
 
 .glass-rim.glass-bell {
-  background: rgb(196 101 58 / 0.14);
-  color: #3d1a0c;
+  background: rgb(200 16 46 / 0.16);
+  color: #6d1020;
 }
 
 .glass-rim.glass-binding {
-  background: rgb(30 70 56 / 0.16);
-  color: #0e2b22;
+  background: rgb(20 108 58 / 0.16);
+  color: #0c3d22;
 }
 
 html[data-theme="dark"] .glass-rim {
@@ -295,8 +353,8 @@ html[data-theme="dark"] .glass-rim {
 }
 
 html[data-theme="dark"] .glass-rim.glass-bell {
-  background: rgb(229 138 98 / 0.14);
-  color: #f8e4d8;
+  background: rgb(255 77 99 / 0.16);
+  color: #ffe8ec;
 }
 
 html[data-theme="dark"] .glass-rim.glass-binding {

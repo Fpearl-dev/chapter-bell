@@ -14,6 +14,101 @@ import { useAlarm } from "./use-alarm";
 
 type Tab = "today" | "list" | "progress" | "bell";
 
+function SantaBell({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <radialGradient id="cb-brass" cx="36%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#fff4cc" />
+          <stop offset="22%" stopColor="#f0c86a" />
+          <stop offset="58%" stopColor="#c48a28" />
+          <stop offset="100%" stopColor="#6a4212" />
+        </radialGradient>
+        <linearGradient id="cb-hat" x1="20%" y1="0%" x2="90%" y2="100%">
+          <stop offset="0%" stopColor="#ff5a68" />
+          <stop offset="42%" stopColor="#d0122b" />
+          <stop offset="100%" stopColor="#8a0e1c" />
+        </linearGradient>
+        <radialGradient id="cb-pom" cx="32%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="58%" stopColor="#f3efe8" />
+          <stop offset="100%" stopColor="#cfc6b8" />
+        </radialGradient>
+        <filter id="cb-drop" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="6" stdDeviation="3" floodColor="#1c241c" floodOpacity="0.28" />
+        </filter>
+      </defs>
+      <g filter="url(#cb-drop)">
+        <path
+          fill="url(#cb-brass)"
+          d="M80 70c14 0 22 10 24 22 16 4 28 20 24 42-2 14-16 18-48 18s-46-4-48-18c-4-22 8-38 24-42 2-12 10-22 24-22z"
+        />
+        <path fill="#fff" opacity="0.42" d="M62 84c-8 8-10 22-6 36 8-2 14-10 16-22 1-8-2-14-10-14z" />
+        <ellipse cx="80" cy="140" rx="36" ry="11" fill="#8a5a16" />
+        <ellipse cx="80" cy="138" rx="28" ry="8" fill="#3a2610" />
+        <circle cx="80" cy="128" r="6" fill="#e7c36a" />
+        <circle cx="78" cy="126" r="2" fill="#fff6d8" />
+        <path
+          fill="url(#cb-hat)"
+          d="M58 78C50 54 42 30 60 18c16-10 36-4 46 14 12 20 26 36 36 54 4 8 0 18-10 18-8 0-12-8-18-20-8-16-18-26-28-20-8 4-16 10-28 14z"
+        />
+        <path fill="#fff" opacity="0.28" d="M64 28c10-8 24-6 32 8 4 8-6 6-14 2-10-6-14-8-18-10z" />
+        <ellipse cx="74" cy="78" rx="30" ry="12" fill="#fff" />
+        <circle cx="50" cy="78" r="7" fill="url(#cb-pom)" />
+        <circle cx="64" cy="84" r="7.5" fill="url(#cb-pom)" />
+        <circle cx="80" cy="86" r="8" fill="url(#cb-pom)" />
+        <circle cx="96" cy="82" r="7.5" fill="url(#cb-pom)" />
+        <circle cx="128" cy="100" r="14" fill="url(#cb-pom)" />
+        <circle cx="123" cy="95" r="4" fill="#fff" />
+      </g>
+    </svg>
+  );
+}
+
+const FLAKES = [
+  { left: "6%", size: 10, duration: 13, delay: -2, drift: "a" },
+  { left: "14%", size: 6, duration: 9, delay: -6, drift: "b" },
+  { left: "22%", size: 14, duration: 16, delay: -1, drift: "a" },
+  { left: "31%", size: 7, duration: 11, delay: -8, drift: "b" },
+  { left: "39%", size: 11, duration: 14, delay: -4, drift: "a" },
+  { left: "47%", size: 5, duration: 8, delay: -3, drift: "b" },
+  { left: "55%", size: 13, duration: 15, delay: -9, drift: "a" },
+  { left: "63%", size: 8, duration: 10, delay: -5, drift: "b" },
+  { left: "71%", size: 6, duration: 12, delay: -7, drift: "a" },
+  { left: "78%", size: 15, duration: 17, delay: -2, drift: "b" },
+  { left: "86%", size: 7, duration: 9, delay: -11, drift: "a" },
+  { left: "93%", size: 11, duration: 13, delay: -6, drift: "b" },
+  { left: "3%", size: 8, duration: 18, delay: -13, drift: "b" },
+  { left: "18%", size: 5, duration: 10, delay: -14, drift: "a" },
+  { left: "28%", size: 12, duration: 12, delay: -10, drift: "b" },
+  { left: "44%", size: 9, duration: 15, delay: -12, drift: "a" },
+  { left: "58%", size: 6, duration: 8, delay: -15, drift: "b" },
+  { left: "67%", size: 14, duration: 16, delay: -3, drift: "a" },
+  { left: "82%", size: 8, duration: 11, delay: -16, drift: "b" },
+  { left: "97%", size: 5, duration: 9, delay: -4, drift: "a" },
+];
+
+function Snow() {
+  return (
+    <div className="snow" aria-hidden="true">
+      {FLAKES.map((flake, index) => (
+        <span
+          key={index}
+          className={flake.drift === "a" ? "snow-a" : "snow-b"}
+          style={{
+            left: flake.left,
+            fontSize: flake.size,
+            animationDuration: `${flake.duration}s`,
+            animationDelay: `${flake.delay}s`,
+          }}
+        >
+          ❄
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const TABS: { id: Tab; label: string; icon: typeof Bell }[] = [
   { id: "today", label: "Today", icon: BookOpen },
   { id: "list", label: "Courses", icon: Library },
@@ -104,22 +199,30 @@ export function ChapterBellApp() {
   }, []);
 
   if (!ready && showSkeleton) {
-    return <BellSkeleton />;
+    return (
+      <>
+        <Snow />
+        <BellSkeleton />
+      </>
+    );
   }
 
   const showSitting = focus && sitting;
 
   return (
-    <div className="min-h-dvh text-ink">
+    <>
+      <Snow />
+      <div className="relative z-[1] min-h-dvh text-ink">
       <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
         <main className="flex-1 px-5 pt-8 pb-28">
           <header className="mb-6 flex items-center gap-3">
-            <span className="glass grid size-12 place-items-center rounded-full text-bell">
-              <Bell className="size-5 bell-swing" strokeWidth={1.75} />
+            <span className="grid size-16 shrink-0 place-items-center">
+              <SantaBell className="size-16 bell-swing" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-display text-2xl leading-none">Chapter Bell</p>
               <p className="mt-1 text-sm text-muted">One hour for this year’s list</p>
+              <p className="text-xs text-bell">Christmas and the new year</p>
             </div>
             <button
               type="button"
@@ -213,6 +316,7 @@ export function ChapterBellApp() {
 
       {showSitting ? <SittingView onClose={() => setFocus(false)} /> : null}
     </div>
+    </>
   );
 }
 
